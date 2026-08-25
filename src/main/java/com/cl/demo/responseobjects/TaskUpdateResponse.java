@@ -19,4 +19,26 @@ public class TaskUpdateResponse {
     String dueDate;
     Boolean isAssigned;
 
+    public static TaskUpdateResponse convert(Task task) {
+        TaskUpdateResponse response = new TaskUpdateResponse();
+        if (task == null || task.getId() == null) {
+            return response;
+        }
+        response.setTaskId(task.getId().toString());
+        response.setTitle(task.getTitle());
+        response.setDescription(task.getDescription());
+        response.setTaskNumber(task.getTaskNumber());
+        response.setTaskStatus(task.getTaskStatus() != null ? task.getTaskStatus().toString() : null);
+        response.setDueDate(task.getDueDate() != null ? task.getDueDate().toString() : null);
+        response.setIsAssigned(task.getIsAssigned());
+        return response;
+    }
+
+    public static List<TaskUpdateResponse> convert(List<Task> taskList) {
+        List<TaskUpdateResponse> responseList = new ArrayList<>();
+        for (Task t : taskList) {
+            responseList.add(convert(t));
+        }
+        return responseList;
+    }
 }
