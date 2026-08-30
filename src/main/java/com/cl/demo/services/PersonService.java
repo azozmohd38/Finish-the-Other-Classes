@@ -3,10 +3,13 @@ package com.cl.demo.services;
 import com.cl.demo.DemoApplication;
 import com.cl.demo.entities.Person;
 import com.cl.demo.entities.UserName;
+import com.cl.demo.entities.PhoneNumber;
 import com.cl.demo.requestobjects.PersonCreateRequest;
 import com.cl.demo.requestobjects.PersonUpdateRequest;
+import com.cl.demo.requestobjects.PhoneNumberCreateRequest;
 import com.cl.demo.utils.HelperUtils;
 import org.apache.catalina.User;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -17,6 +20,8 @@ public class PersonService {
     public static final String PERSON_USERNAME_OR_EMAIL_ALREADY_TAKEN = "Given username or email is already taken";
     public static final String PERSON_SAVED = "Person saved";
 
+    @Autowired
+    public PhoneNumberService phoneNumberService;
     public Map<String, String> addPerson(PersonCreateRequest requestObj) {
 
         Map<String, String> response = new HashMap<>();
@@ -37,6 +42,14 @@ public class PersonService {
         person.setUserName(userName);
         person.setName(getFullName(requestObj));
         person.setEmail(requestObj.getPersonEmail());
+
+        if (requestObj.getPersonPhoneNumber() != null) {
+            PhoneNumberCreateRequest phoneRequest = new PhoneNumberCreateRequest();
+            phoneRequest.setCountryCode(requestObj.getPersonCountryCode());
+            phoneRequest.setPhoneNumber(requestObj.getPersonPhoneNumber());
+            PhoneNumber phoneNumber = phoneNumberService.addPhoneNumber(phoneRequest);
+            person.setPhoneNumber(phoneNumber);
+        }
 
         //TODO: Add Phone Number Logic in PhoneNumber Service
         Boolean result = DemoApplication.Person_List.add(person);
