@@ -61,7 +61,7 @@ public class PersonService {
 
     public Person getPersonById(String uuid) {
         for (Person p : DemoApplication.Person_List) {
-            if (p.getId().toString().equals(uuid) && p.getIsActive() != false) {
+            if (p.getId().toString().equals(uuid) && p.getIsActive()) {
                 return p;
             }
         }
@@ -70,8 +70,7 @@ public class PersonService {
 
     public Person updatePerson(PersonUpdateRequest updateObj) {
         Person person = getPersonById(updateObj.getUuid());
-        if (person == null || person.getId() == null || !person.getIsActive()) {
-            return person;
+        if (person == null || person.getId() == null || !person.getIsActive()) {            return person;
         }
         DemoApplication.Person_List.remove(person);
 
