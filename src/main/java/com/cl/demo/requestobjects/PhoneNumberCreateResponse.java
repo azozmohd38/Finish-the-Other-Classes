@@ -15,4 +15,22 @@ public class PhoneNumberCreateResponse {
     String countryCode;
     Long phoneNumber;
 
+    public static PhoneNumberCreateResponse convert(PhoneNumber phoneNumber) {
+        PhoneNumberCreateResponse response = new PhoneNumberCreateResponse();
+        if (phoneNumber == null || phoneNumber.getId() == null) {
+            return response;
+        }
+        response.setPhoneNumberId(phoneNumber.getId().toString());
+        response.setCountryCode(phoneNumber.getCountryCode());
+        response.setPhoneNumber(phoneNumber.getPhoneNumber());
+        return response;
+    }
+
+    public static List<PhoneNumberCreateResponse> convert(List<PhoneNumber> phoneNumberList) {
+        List<PhoneNumberCreateResponse> responseList = new ArrayList<>();
+        for (PhoneNumber p : phoneNumberList) {
+            responseList.add(convert(p));
+        }
+        return responseList;
+    }
 }
