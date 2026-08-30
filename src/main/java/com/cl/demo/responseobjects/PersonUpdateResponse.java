@@ -19,9 +19,12 @@ public class PersonUpdateResponse {
 
     public static PersonUpdateResponse convert(Person person) {
         PersonUpdateResponse response = new PersonUpdateResponse();
+        if (person == null || person.getId() == null) {
+            return response;
+        }
         response.setPersonId(person.getId().toString());
         response.setEmail(person.getEmail());
-        response.setUserName(person.getUserName().getActiveUserName());
+        response.setUserName(person.getUserName() != null ? person.getUserName().getActiveUserName() : null);
         return response;
     }
 

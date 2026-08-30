@@ -18,11 +18,16 @@ public class PersonCreateResponse {
 
     public static PersonCreateResponse convert(Person person) {
         PersonCreateResponse response = new PersonCreateResponse();
+        if (person == null || person.getId() == null) {
+            return response;
+        }
         response.setPersonId(person.getId().toString());
         response.setFullName(person.getName());
-        response.setUserName(person.getUserName().getActiveUserName());
+        response.setUserName(person.getUserName() != null ? person.getUserName().getActiveUserName() : null);
         response.setEmail(person.getEmail());
-        //response.setPhoneNumber(person.getPhoneNumber().toString());
+        if (person.getPhoneNumber() != null) {
+            response.setPhoneNumber(person.getPhoneNumber().getCountryCode() + " " + person.getPhoneNumber().getPhoneNumber());
+        }
         return response;
     }
 
@@ -34,5 +39,3 @@ public class PersonCreateResponse {
         return responseList;
     }
 }
-
-
