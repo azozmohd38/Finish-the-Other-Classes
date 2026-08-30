@@ -18,13 +18,20 @@ public class PersonService {
 
     public static final String PERSON_USERNAME_OR_EMAIL_ALREADY_TAKEN = "Given username or email is already taken";
     public static final String PERSON_SAVED = "Person saved";
+    public static final String PERSON_EMAIL_REQUIRED = "Person email is required";
 
     @Autowired
     public PhoneNumberService phoneNumberService;
+
     public Map<String, String> addPerson(PersonCreateRequest requestObj) {
 
         Map<String, String> response = new HashMap<>();
         Person person = new Person();
+
+        if (requestObj.getPersonEmail() == null || requestObj.getPersonEmail().isBlank()) {
+            response.put("error", PERSON_EMAIL_REQUIRED);
+            return response;
+        }
 
         if (!verifyUserNameAndEmail(requestObj.getPersonUserName(), requestObj.getPersonEmail())) {
             response.put("error", PERSON_USERNAME_OR_EMAIL_ALREADY_TAKEN);
@@ -50,10 +57,11 @@ public class PersonService {
             person.setPhoneNumber(phoneNumber);
         }
 
-        //TODO: Add Phone Number Logic in PhoneNumber Service
         Boolean result = DemoApplication.Person_List.add(person);
 
         if (result) {
+            DemoApplication.userNames.add(requestObj.getPersonUserName());
+            DemoApplication.emails.add(requestObj.getPersonEmail());
             response.put("response", PERSON_SAVED);
         }
         return response;
@@ -70,13 +78,14 @@ public class PersonService {
 
     public Person updatePerson(PersonUpdateRequest updateObj) {
         Person person = getPersonById(updateObj.getUuid());
-        if (person == null || person.getId() == null || !person.getIsActive()) {            return person;
+        if (person == null || person.getId() == null || !person.getIsActive()) {
+            return person;
         }
-        person.setUpdatedDate(new Date());
         DemoApplication.Person_List.remove(person);
 
         person.setUserName(getUserNameByCompare(person.getUserName(), updateObj));
         person.setEmail(HelperUtils.compare(person.getEmail(), updateObj.getEmailToUpdate()));
+        person.setUpdatedDate(new Date());
 
         DemoApplication.Person_List.add(person);
         return person;
@@ -108,8 +117,8 @@ public class PersonService {
     private UserName getUserNameByCompare(UserName currentUserNameObj, PersonUpdateRequest updateRequest) {
         String userNameToUpdate = HelperUtils.compare(currentUserNameObj.getActiveUserName(),
                 updateRequest.getUserNameToUpdate());
-        UserName userName = new UserName();
-        if (DemoApplication.userNames.add(userNameToUpdate) == true) {
+
+        if (DemoApplication.userNames.add(userNameToUpdate)) {
 
             List<String> userNameHistory = currentUserNameObj.getPrevUserNames();
             if (userNameHistory == null) {
@@ -126,7 +135,7 @@ public class PersonService {
 
     public Boolean deleteById(String uuid) {
         Person person = getPersonById(uuid);
-        if (person == null || person.getId() == null || person.getIsActive() != true) {
+        if (person == null || person.getId() == null || !person.getIsActive()) {
             return false;
         } else {
             DemoApplication.Person_List.remove(person);
