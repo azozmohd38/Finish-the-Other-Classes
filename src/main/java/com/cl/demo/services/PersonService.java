@@ -72,6 +72,7 @@ public class PersonService {
         Person person = getPersonById(updateObj.getUuid());
         if (person == null || person.getId() == null || !person.getIsActive()) {            return person;
         }
+        person.setUpdatedDate(new Date());
         DemoApplication.Person_List.remove(person);
 
         person.setUserName(getUserNameByCompare(person.getUserName(), updateObj));
